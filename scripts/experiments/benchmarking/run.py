@@ -32,6 +32,9 @@ RTL_METRIC_COLUMNS = {
     "overlap_cycles": "RTL Overlap Cycles",
     "scan_records": "RTL Scan Records",
     "shift_records": "RTL Shift Records",
+    "b_active_cycles": "RTL B Active Cycles",
+    "b_wait_cycles": "RTL B Wait Cycles",
+    "skipped_records": "RTL Skipped Records",
 }
 RESULT_COLUMNS = [
     "Dataset",
