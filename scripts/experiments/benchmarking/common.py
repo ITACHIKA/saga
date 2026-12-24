@@ -140,44 +140,64 @@ saga_schedulers = {
     # Keep distinct registration names for each placement strategy: run.py's
     # resume check and performance output paths are keyed by scheduler name.
     # Use matching region/mode settings when comparing the three strategies.
-    "CppHEFTallCPU_Kernel_FullStatsRDPMC": CppHeftScheduler(
-        scheduler_name="CppHEFTallCPU_Kernel_FullStatsRDPMC",
-        backend_configuration=cpp_heft_all_cpu_backends,
-        measurement_region="kernel_profile",
-        measurement_mode="full_stats_rdpmc",
-    ),
-    "CppHEFToptimize_eft_FullStatsRDPMC": CppHeftScheduler(
-        scheduler_name="CppHEFToptimize_eft_FullStatsRDPMC",
-        backend_configuration=cpp_heft_array_optimized_backends,
-        measurement_region="kernel_profile",
-        measurement_mode="full_stats_rdpmc",
-    ),
-    "CppHEFT_AVL_Kernel_FullStatsRDPMC": CppHeftScheduler(
-        scheduler_name="CppHEFT_AVL_Kernel_FullStatsRDPMC",
-        backend_configuration=cpp_heft_avl_backends,
-        measurement_region="kernel_profile",
-        measurement_mode="full_stats_rdpmc",
-    ),
-    "CppHEFT_Verilator_Phase2Cycles": CppHeftScheduler(
-        scheduler_name="CppHEFT_Verilator_Phase2Cycles",
-        backend_configuration=cpp_heft_all_cpu_backends,
-        measurement_region="phase_profile",
-        measurement_mode="time_only",
-        phase2_backend="verilator",
-    ),
+    # "CppHEFTallCPU_Kernel_FullStatsRDPMC": CppHeftScheduler(
+    #     scheduler_name="CppHEFTallCPU_Kernel_FullStatsRDPMC",
+    #     backend_configuration=cpp_heft_all_cpu_backends,
+    #     measurement_region="kernel_profile",
+    #     measurement_mode="full_stats_rdpmc",
+    # ),
+    # "CppHEFToptimize_eft_FullStatsRDPMC": CppHeftScheduler(
+    #     scheduler_name="CppHEFToptimize_eft_FullStatsRDPMC",
+    #     backend_configuration=cpp_heft_array_optimized_backends,
+    #     measurement_region="kernel_profile",
+    #     measurement_mode="full_stats_rdpmc",
+    # ),
+    # "CppHEFT_AVL_Kernel_FullStatsRDPMC": CppHeftScheduler(
+    #     scheduler_name="CppHEFT_AVL_Kernel_FullStatsRDPMC",
+    #     backend_configuration=cpp_heft_avl_backends,
+    #     measurement_region="kernel_profile",
+    #     measurement_mode="full_stats_rdpmc",
+    # ),
+    # "CppHEFT_Verilator_Phase2Cycles": CppHeftScheduler(
+    #     scheduler_name="CppHEFT_Verilator_Phase2Cycles",
+    #     backend_configuration=cpp_heft_all_cpu_backends,
+    #     measurement_region="phase_profile",
+    #     measurement_mode="time_only",
+    #     phase2_backend="verilator",
+    # ),
 }
 
-# Register the complete RTL Phase 2 backend explicitly in saga_schedulers when
-# it is wanted in a benchmark. Keep it out of the default set so invoking
-# run.py never changes scheduler construction based on an environment flag:
-#
-# "CppHEFT_Verilator_Phase2Cycles": CppHeftScheduler(
-#     scheduler_name="CppHEFT_Verilator_Phase2Cycles",
-#     backend_configuration=cpp_heft_all_cpu_backends,
-#     measurement_region="phase_profile",
-#     measurement_mode="time_only",
-#     phase2_backend="verilator",
-# ),
+# Opt in by passing rtl_example_schedulers() as the schedulers argument to
+# evaluate_dataset, or uncomment the update below. Repeats reuse matching builds.
+# Use a unique name per experiment because resume checks use scheduler names.
+def rtl_example_schedulers():
+    configs = {
+        "CppHEFT_V1_A4_B4_Tail": dict(
+            version="v1", a_lanes=4, b_lanes=4, b_tail=True, d_tail=True,
+        ),
+        "CppHEFT_V2_A4_B4_C4_D4_Tail": dict(
+            version="v2", a_lanes=4, b_lanes=4, c_width=4, d_width=4,
+            b_tail=True, d_tail=True,
+        ),
+        # "CppHEFT_V2_A2_B4_C2_D1_NoTail": dict(
+        #     version="v2", a_lanes=2, b_lanes=4, c_width=2, d_width=1,
+        #     b_tail=False, d_tail=False,
+        # ),
+    }
+    return {
+        name: CppHeftScheduler(
+            scheduler_name=name,
+            backend_configuration=cpp_heft_all_cpu_backends,
+            measurement_region="phase_profile",
+            measurement_mode="time_only",
+            phase2_backend="verilator",
+            rtl_config=config,
+        )
+        for name, config in configs.items()
+    }
+
+
+saga_schedulers.update(rtl_example_schedulers())
 
 exclude_datasets: Set[str] = {
     "bwa",
