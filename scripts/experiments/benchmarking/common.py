@@ -167,10 +167,11 @@ saga_schedulers = {
     # ),
 }
 
-# Opt in by passing rtl_example_schedulers() as the schedulers argument to
-# evaluate_dataset, or uncomment the update below. Repeats reuse matching builds.
+# Registered below. Pass rtl_example_schedulers() to evaluate_dataset to run
+# just these configurations. Repeats reuse matching builds.
 # Use a unique name per experiment because resume checks use scheduler names.
 def rtl_example_schedulers():
+    # V1 uses the default memory. V2 spells out the same zero-latency model.
     configs = {
         "CppHEFT_V1_A4_B4_Tail": dict(
             version="v1", a_lanes=4, b_lanes=4, b_tail=True, d_tail=True,
@@ -178,6 +179,7 @@ def rtl_example_schedulers():
         "CppHEFT_V2_A4_B4_C4_D4_Tail": dict(
             version="v2", a_lanes=4, b_lanes=4, c_width=4, d_width=4,
             b_tail=True, d_tail=True,
+            memory=dict(model="ideal", read_latency=0, write_latency=0, scan_block=32),
         ),
         # "CppHEFT_V2_A2_B4_C2_D1_NoTail": dict(
         #     version="v2", a_lanes=2, b_lanes=4, c_width=2, d_width=1,
