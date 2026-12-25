@@ -167,25 +167,37 @@ saga_schedulers = {
     # ),
 }
 
-# Registered below. Pass rtl_example_schedulers() to evaluate_dataset to run
-# just these configurations. Repeats reuse matching builds.
-# Use a unique name per experiment because resume checks use scheduler names.
 def rtl_example_schedulers():
-    # V1 uses the default memory. V2 spells out the same zero-latency model.
-    configs = {
-        "CppHEFT_V1_A4_B4_Tail": dict(
-            version="v1", a_lanes=4, b_lanes=4, b_tail=True, d_tail=True,
-        ),
-        "CppHEFT_V2_A4_B4_C4_D4_Tail": dict(
-            version="v2", a_lanes=4, b_lanes=4, c_width=4, d_width=4,
-            b_tail=True, d_tail=True,
-            memory=dict(model="ideal", read_latency=0, write_latency=0, scan_block=32),
-        ),
-        # "CppHEFT_V2_A2_B4_C2_D1_NoTail": dict(
-        #     version="v2", a_lanes=2, b_lanes=4, c_width=2, d_width=1,
-        #     b_tail=False, d_tail=False,
-        # ),
-    }
+    """Build the RTL baselines and single-stage width sweeps."""
+    v1_widths = (
+        (4, 4),
+        (2, 4),
+        (4, 2),
+    )
+    pipelined_widths = (
+        (4, 4, 4, 4),
+        (2, 4, 4, 4),
+        (8, 4, 4, 4),
+        (4, 2, 4, 4),
+        (4, 8, 4, 4),
+        (4, 4, 2, 4),
+        (4, 4, 4, 1),
+    )
+    width_params = ("a_lanes", "b_lanes", "c_width", "d_width")
+    configs = {}
+    for version, width_matrix in (("v1", v1_widths), ("v2", pipelined_widths),
+                                  ("v3", pipelined_widths)):
+        for widths in width_matrix:
+            # The width label distinguishes resumable results and profiles.
+            label = "_".join(f"{stage}{width}" for stage, width in zip("ABCD", widths))
+            name = f"CppHEFT_{version.upper()}_{label}_Tail"
+            configs[name] = dict(
+                version=version,
+                b_tail=True,
+                d_tail=True,
+                memory=dict(model="ideal", scan_block=32),
+                **dict(zip(width_params, widths)),
+            )
     return {
         name: CppHeftScheduler(
             scheduler_name=name,

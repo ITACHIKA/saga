@@ -75,6 +75,18 @@ RTL_METRIC_COLUMNS = {
     "d_tail_hits": "RTL D Tail Hits",
     "d_shift_groups": "RTL D Shift Groups",
     "d_shift_overlap": "RTL D Shift Overlap Cycles",
+    "ab_same_cycles": "RTL AB Same Task Cycles",
+    "ab_cross_cycles": "RTL AB Cross Task Cycles",
+    "bc_overlap_cycles": "RTL BC Overlap Cycles",
+    "abc_overlap_cycles": "RTL ABC Overlap Cycles",
+    "a_buffer_wait": "RTL A Buffer Wait",
+    "b_a_wait": "RTL B Wait A",
+    "b_commit_wait": "RTL B Wait Commit",
+    "c_b_wait": "RTL C Wait B",
+    "lane_cycles": "RTL B Lane Cycles",
+    "lane_candidates": "RTL B Lane Candidates",
+    "lane_utilization": "RTL B Lane Utilization",
+    **{f"mask_{i}": f"RTL Active Mask {i:04b}" for i in range(16)},
 }
 RESULT_COLUMNS = [
     "Dataset",
